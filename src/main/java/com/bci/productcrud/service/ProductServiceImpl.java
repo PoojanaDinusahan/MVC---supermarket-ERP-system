@@ -3,7 +3,9 @@ package com.bci.productcrud.service;
 import com.bci.productcrud.exception.DuplicateBarcodeException;
 import com.bci.productcrud.exception.ProductNotFoundException;
 import com.bci.productcrud.model.Product;
+import com.bci.productcrud.model.Supplier;
 import com.bci.productcrud.repository.ProductRepository;
+import com.bci.productcrud.repository.SupplierRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,7 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
+    private final SupplierRepository supplierRepository;
 
     @Override
     public Product create(Product product) {
@@ -23,6 +26,7 @@ public class ProductServiceImpl implements ProductService {
             throw new DuplicateBarcodeException("A product with barcode " + product.getBarcode() + " already exists");
         }
         product.setId(null);
+        resolveSupplier(product);
         return productRepository.save(product);
     }
 
@@ -61,6 +65,8 @@ public class ProductServiceImpl implements ProductService {
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
         product.setQuantity(request.getQuantity());
+        product.setSupplier(request.getSupplier());
+        resolveSupplier(product);
         return productRepository.save(product);
     }
 
@@ -68,5 +74,15 @@ public class ProductServiceImpl implements ProductService {
     public void delete(Long id) {
         Product product = findById(id);
         productRepository.delete(product);
+    }
+
+    private void resolveSupplier(Product product) {
+        if (product.getSupplier() != null && product.getSupplier().getId() != null) {
+            Supplier s = supplierRepository.findById(product.getSupplier().getId())
+                    .orElseThrow(() -> new RuntimeException("Supplier not found with id: " + product.getSupplier().getId()));
+            product.setSupplier(s);
+        } else {
+            product.setSupplier(null);
+        }
     }
 }

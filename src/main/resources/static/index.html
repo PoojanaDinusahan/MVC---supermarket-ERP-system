@@ -2,43 +2,172 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Product CRUD</title>
+<title>Supermarket ERP — Products, Suppliers, POs & GRNs</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>Products</h1>
+<h1>Supermarket Chain ERP</h1>
 
-<section id="scan-section">
-  <label for="scan-input">Scan barcode:</label>
-  <input id="scan-input" type="text" autofocus placeholder="Focus here and scan...">
-  <span id="scan-status"></span>
-</section>
+<nav id="tabs">
+  <button class="tab active" data-tab="products">Products</button>
+  <button class="tab" data-tab="suppliers">Suppliers</button>
+  <button class="tab" data-tab="pos">Purchase Orders</button>
+  <button class="tab" data-tab="grns">Goods Received Notes</button>
+</nav>
 
-<section id="form-section">
-  <h2 id="form-title">Add product</h2>
-  <form id="product-form">
-    <input type="hidden" id="product-id">
-    <label>Barcode <input id="barcode" required></label>
-    <label>Name <input id="name" required></label>
-    <label>Description <input id="description"></label>
-    <label>Price <input id="price" type="number" step="0.01" min="0" required></label>
-    <label>Quantity <input id="quantity" type="number" min="0" required></label>
-    <button type="submit" id="submit-btn">Save</button>
-    <button type="button" id="cancel-btn" hidden>Cancel</button>
-  </form>
-</section>
+<!-- ===== PRODUCTS TAB ===== -->
+<div id="products-tab" class="tab-content active">
 
-<section id="list-section">
-  <table>
-    <thead>
-      <tr>
-        <th>Barcode</th><th>Name</th><th>Description</th><th>Price</th><th>Qty</th><th>Actions</th>
-      </tr>
-    </thead>
-    <tbody id="product-table-body"></tbody>
-  </table>
-</section>
+  <section id="scan-section">
+    <label for="scan-input">Scan barcode:</label>
+    <input id="scan-input" type="text" autofocus placeholder="Focus here and scan...">
+    <span id="scan-status"></span>
+  </section>
+
+  <section id="form-section">
+    <h2 id="form-title">Add product</h2>
+    <form id="product-form">
+      <input type="hidden" id="product-id">
+      <label>Barcode <input id="barcode" required></label>
+      <label>Name <input id="name" required></label>
+      <label>Description <input id="description"></label>
+      <label>Price <input id="price" type="number" step="0.01" min="0" required></label>
+      <label>Quantity <input id="quantity" type="number" min="0" required></label>
+      <label>Supplier
+        <select id="product-supplier">
+          <option value="">— None —</option>
+        </select>
+      </label>
+      <button type="submit" id="submit-btn">Save</button>
+      <button type="button" id="cancel-btn" hidden>Cancel</button>
+    </form>
+  </section>
+
+  <section id="list-section">
+    <table>
+      <thead>
+        <tr>
+          <th>Barcode</th><th>Name</th><th>Description</th><th>Price</th><th>Qty</th><th>Supplier</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="product-table-body"></tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ===== SUPPLIERS TAB ===== -->
+<div id="suppliers-tab" class="tab-content">
+
+  <section id="supplier-form-section">
+    <h2 id="supplier-form-title">Add supplier</h2>
+    <form id="supplier-form">
+      <input type="hidden" id="supplier-id">
+      <label>Name <input id="s-name" required></label>
+      <label>Contact Person <input id="s-contact"></label>
+      <label>Email <input id="s-email" type="email" required></label>
+      <label>Phone <input id="s-phone" required></label>
+      <label>Address <input id="s-address"></label>
+      <button type="submit" id="s-submit-btn">Save</button>
+      <button type="button" id="s-cancel-btn" hidden>Cancel</button>
+    </form>
+  </section>
+
+  <section id="supplier-list-section">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Address</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="supplier-table-body"></tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ===== PURCHASE ORDERS TAB ===== -->
+<div id="pos-tab" class="tab-content">
+  <section id="po-form-section">
+    <h2 id="po-form-title">Create Purchase Order</h2>
+    <form id="po-form">
+      <label>Supplier
+        <select id="po-supplier" required>
+          <option value="">— Select Supplier —</option>
+        </select>
+      </label>
+      
+      <div id="po-items-container">
+        <h3>Items</h3>
+        <div class="item-headers">
+          <span>Product</span><span>Qty</span><span>Unit Price</span><span></span>
+        </div>
+        <div id="po-items-list">
+          <!-- Dynamic items added here -->
+        </div>
+        <button type="button" id="add-po-item-btn">+ Add Item</button>
+      </div>
+
+      <button type="submit" id="po-submit-btn">Save Purchase Order</button>
+    </form>
+  </section>
+
+  <section id="po-list-section">
+    <h2>Purchase Orders</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>PO Number</th><th>Supplier</th><th>Status</th><th>Items</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="po-table-body"></tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ===== GOODS RECEIVED NOTES TAB ===== -->
+<div id="grns-tab" class="tab-content">
+  <section id="grn-form-section">
+    <h2 id="grn-form-title">Create Goods Received Note</h2>
+    <form id="grn-form">
+      <label>Load from PO (Optional)
+        <select id="grn-po-select">
+          <option value="">— Direct GRN (No PO) —</option>
+        </select>
+      </label>
+
+      <label>Supplier
+        <select id="grn-supplier" required>
+          <option value="">— Select Supplier —</option>
+        </select>
+      </label>
+
+      <div id="grn-items-container">
+        <h3>Received Items</h3>
+        <div class="item-headers">
+          <span>Product</span><span>Qty Received</span><span>Unit Price</span><span></span>
+        </div>
+        <div id="grn-items-list">
+          <!-- Dynamic items added here -->
+        </div>
+        <button type="button" id="add-grn-item-btn">+ Add Item</button>
+      </div>
+
+      <button type="submit" id="grn-submit-btn">Save Goods Received Note</button>
+    </form>
+  </section>
+
+  <section id="grn-list-section">
+    <h2>Goods Received Notes (GRN)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>GRN Number</th><th>PO Number</th><th>Supplier</th><th>Received Date</th><th>Items</th>
+        </tr>
+      </thead>
+      <tbody id="grn-table-body"></tbody>
+    </table>
+  </section>
+</div>
 
 <script src="app.js"></script>
 </body>
